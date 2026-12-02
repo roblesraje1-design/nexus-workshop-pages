@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Inter:wght@400;500;600;650;700&family=Inter+Tight:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=20261202-notes">
+  <link rel="stylesheet" href="style.css?v=20261202-zip">
 </head>
 <body>
   <div class="shell">
@@ -84,7 +84,7 @@
 
         <section id="feedback" class="feedback-section" aria-labelledby="feedback-title">
           <div class="section-heading"><div><span class="section-kicker">Testing notes & attachments</span><h2 id="feedback-title">The feedback inbox.</h2></div><button class="button button-red" type="button" data-open-note>＋ Add a note</button></div>
-          <div class="inbox-banner"><span class="inbox-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3v11m0 0 4-4m-4 4-4-4"/><path d="M5 15v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4"/></svg></span><p><b>Saved in this browser, ready to hand off.</b> Add a note and screenshots while testing. Export one note from its card, or export the full inbox, then attach the downloaded JSON file in our chat. Nothing uploads automatically.</p><button class="text-button" id="restore-bundle" type="button">Restore bundle</button><input id="restore-input" type="file" accept="application/json,.json" hidden></div>
+          <div class="inbox-banner"><span class="inbox-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3v11m0 0 4-4m-4 4-4-4"/><path d="M5 15v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4"/></svg></span><p><b>Saved in this browser, ready to hand off.</b> Add a note and screenshots while testing. Export one note as a ZIP with readable details and original files, or export the full inbox as JSON. Attach your export in our chat. Nothing uploads automatically.</p><button class="text-button" id="restore-bundle" type="button">Restore bundle</button><input id="restore-input" type="file" accept="application/json,.json" hidden></div>
           <div class="inbox-toolbar"><span id="feedback-summary">Your notes will appear here.</span><button class="button button-quiet" id="export-bundle" type="button" disabled>Export all for chat <span aria-hidden="true">↗</span></button></div>
           <div class="feedback-list" id="feedback-list" aria-live="polite"></div>
         </section>
@@ -139,6 +139,6 @@
     </form>
   </dialog>
   <dialog class="image-viewer" id="image-viewer" aria-label="Screenshot preview"><button class="icon-button" type="button" data-close-viewer aria-label="Close screenshot">×</button><img alt=""></dialog>
-  <script src="app.js?v=20261202-notes"></script>
+  <script src="app.js?v=20261202-zip"></script>
 </body>
 </html>

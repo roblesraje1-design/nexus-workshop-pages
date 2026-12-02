@@ -4,7 +4,7 @@ const updates = [
     time: "Now",
     project: "Workshop",
     title: "Restored the local testing inbox and added note-by-note handoff.",
-    description: "Removed the public project-board interface, restored the original project shelf and browser-local feedback inbox, and added an Export note button that includes note details and attachments in a JSON handoff for chat.",
+    description: "Removed the public project-board interface, restored the original project shelf and browser-local feedback inbox, and added an Export note ZIP with readable note details and the original attachments for chat.",
     tags: ["Testing inbox", "Screenshot handoff", "Local-first"]
   },
   {
@@ -503,6 +503,159 @@ function base64ToBlob(value, type) {
   return new Blob([bytes], { type: type || "application/octet-stream" });
 }
 
+const ZIP_ENCODER = new TextEncoder();
+const CRC32_TABLE = Uint32Array.from({ length: 256 }, (_, value) => {
+  let crc = value;
+  for (let bit = 0; bit < 8; bit++) crc = crc & 1 ? 0xedb88320 ^ (crc >>> 1) : crc >>> 1;
+  return crc >>> 0;
+});
+
+function crc32(bytes) {
+  let crc = 0xffffffff;
+  for (const byte of bytes) crc = CRC32_TABLE[(crc ^ byte) & 0xff] ^ (crc >>> 8);
+  return (crc ^ 0xffffffff) >>> 0;
+}
+
+function writeZipUint16(view, offset, value) {
+  view.setUint16(offset, value, true);
+}
+
+function writeZipUint32(view, offset, value) {
+  view.setUint32(offset, value, true);
+}
+
+function safeArchiveName(name) {
+  const cleaned = String(name || "attachment").replace(/[\/\\\x00-\x1f\x7f]/g, "_").replace(/^\.+$/, "_").slice(0, 180);
+  return cleaned || "attachment";
+}
+
+function uniqueArchiveName(name, usedNames) {
+  const safeName = safeArchiveName(name);
+  if (!usedNames.has(safeName.toLowerCase())) {
+    usedNames.add(safeName.toLowerCase());
+    return safeName;
+  }
+  const dot = safeName.lastIndexOf(".");
+  const stem = dot > 0 ? safeName.slice(0, dot) : safeName;
+  const extension = dot > 0 ? safeName.slice(dot) : "";
+  let index = 2;
+  let candidate;
+  do candidate = `${stem} (${index++})${extension}`;
+  while (usedNames.has(candidate.toLowerCase()));
+  usedNames.add(candidate.toLowerCase());
+  return candidate;
+}
+
+function buildZip(files) {
+  const localParts = [];
+  const centralParts = [];
+  let localOffset = 0;
+  const flags = 0x0800; // UTF-8 file names.
+  for (const file of files) {
+    const nameBytes = ZIP_ENCODER.encode(file.name);
+    const data = file.data;
+    const crc = crc32(data);
+    const local = new Uint8Array(30 + nameBytes.length);
+    const localView = new DataView(local.buffer);
+    writeZipUint32(localView, 0, 0x04034b50);
+    writeZipUint16(localView, 4, 20);
+    writeZipUint16(localView, 6, flags);
+    writeZipUint16(localView, 8, 0);
+    writeZipUint16(localView, 10, 0);
+    writeZipUint16(localView, 12, 0x0021); // 00:00:00, 1980-01-01.
+    writeZipUint32(localView, 14, crc);
+    writeZipUint32(localView, 18, data.length);
+    writeZipUint32(localView, 22, data.length);
+    writeZipUint16(localView, 26, nameBytes.length);
+    writeZipUint16(localView, 28, 0);
+    local.set(nameBytes, 30);
+    localParts.push(local, data);
+
+    const central = new Uint8Array(46 + nameBytes.length);
+    const centralView = new DataView(central.buffer);
+    writeZipUint32(centralView, 0, 0x02014b50);
+    writeZipUint16(centralView, 4, 20);
+    writeZipUint16(centralView, 6, 20);
+    writeZipUint16(centralView, 8, flags);
+    writeZipUint16(centralView, 10, 0);
+    writeZipUint16(centralView, 12, 0);
+    writeZipUint16(centralView, 14, 0x0021);
+    writeZipUint32(centralView, 16, crc);
+    writeZipUint32(centralView, 20, data.length);
+    writeZipUint32(centralView, 24, data.length);
+    writeZipUint16(centralView, 28, nameBytes.length);
+    writeZipUint16(centralView, 30, 0);
+    writeZipUint16(centralView, 32, 0);
+    writeZipUint16(centralView, 34, 0);
+    writeZipUint16(centralView, 36, 0);
+    writeZipUint32(centralView, 38, 0);
+    writeZipUint32(centralView, 42, localOffset);
+    central.set(nameBytes, 46);
+    centralParts.push(central);
+    localOffset += local.length + data.length;
+  }
+
+  const centralSize = centralParts.reduce((sum, part) => sum + part.length, 0);
+  const end = new Uint8Array(22);
+  const endView = new DataView(end.buffer);
+  writeZipUint32(endView, 0, 0x06054b50);
+  writeZipUint16(endView, 4, 0);
+  writeZipUint16(endView, 6, 0);
+  writeZipUint16(endView, 8, files.length);
+  writeZipUint16(endView, 10, files.length);
+  writeZipUint32(endView, 12, centralSize);
+  writeZipUint32(endView, 16, localOffset);
+  writeZipUint16(endView, 20, 0);
+  return new Blob([...localParts, ...centralParts, end], { type: "application/zip" });
+}
+
+function triggerDownload(file, filename) {
+  const url = URL.createObjectURL(file);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = filename;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+async function downloadSingleNote(note, button) {
+  if (button.disabled) return;
+  button.disabled = true;
+  setInboxMessage(`Preparing “${note.title}” with its attachments…`);
+  try {
+    const noteText = [
+      `Title: ${note.title}`,
+      `Project: ${note.project}`,
+      `Type: ${note.kind}`,
+      `Created: ${note.createdAt}`,
+      "",
+      "What happened:",
+      note.body || "(No additional details provided.)",
+      "",
+      "Attachments are included in the attachments folder."
+    ].join("\n");
+    const files = [{ name: "note.txt", data: ZIP_ENCODER.encode(noteText) }];
+    const usedNames = new Set(["note.txt"]);
+    let totalBytes = 0;
+    for (const attachment of note.attachments || []) {
+      if (!(attachment.blob instanceof Blob)) throw new Error(`Could not read the attachment “${attachment.name || "file"}”.`);
+      totalBytes += attachment.blob.size;
+      if (totalBytes > MAX_NOTE_BYTES) throw new Error("Attachments for one note exceed the 16 MB export limit.");
+      const name = uniqueArchiveName(attachment.name, usedNames);
+      files.push({ name: `attachments/${name}`, data: new Uint8Array(await attachment.blob.arrayBuffer()) });
+    }
+    const archive = buildZip(files);
+    const projectSlug = note.project.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 24) || "project";
+    const titleSlug = note.title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40) || "note";
+    triggerDownload(archive, `nexus-workshop-${projectSlug}-${titleSlug}-${new Date().toISOString().slice(0, 10)}.zip`);
+    setInboxMessage("ZIP exported. Attach it in our chat; note.txt has the details and attachments/ contains the original files.");
+  } catch (error) {
+    setInboxMessage(error.message || "Could not export this note.");
+  } finally {
+    button.disabled = false;
+  }
+}
+
 async function createBundle(notes) {
   const exportedNotes = [];
   let totalBytes = 0;
@@ -521,39 +674,13 @@ async function createBundle(notes) {
   return { format: "nexus-workshop-feedback", version: 1, exportedAt: new Date().toISOString(), notes: exportedNotes };
 }
 
-function triggerBundleDownload(bundle, filename) {
-  const file = new Blob([JSON.stringify(bundle, null, 2)], { type: "application/json" });
-  const url = URL.createObjectURL(file);
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = filename;
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-}
-
-async function downloadSingleNote(note, button) {
-  if (button.disabled) return;
-  button.disabled = true;
-  setInboxMessage(`Preparing “${note.title}” with its attachments…`);
-  try {
-    const bundle = await createBundle([note]);
-    const titleSlug = note.title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 48) || "note";
-    triggerBundleDownload(bundle, `nexus-workshop-note-${titleSlug}-${new Date().toISOString().slice(0, 10)}.json`);
-    setInboxMessage("Note exported. Attach the downloaded JSON file in our chat so I can read the note and screenshots.");
-  } catch (error) {
-    setInboxMessage(error.message || "Could not export this note.");
-  } finally {
-    button.disabled = false;
-  }
-}
-
 async function downloadBundle() {
   if (!currentNotes.length) return;
   exportButton.disabled = true;
   setInboxMessage("Preparing your handoff bundle…");
   try {
     const bundle = await createBundle(currentNotes);
-    triggerBundleDownload(bundle, `nexus-workshop-handoff-${new Date().toISOString().slice(0, 10)}.json`);
+    triggerDownload(new Blob([JSON.stringify(bundle, null, 2)], { type: "application/json" }), `nexus-workshop-handoff-${new Date().toISOString().slice(0, 10)}.json`);
     setInboxMessage("Handoff downloaded. Attach the JSON file in our chat so I can read the notes and screenshots.");
   } catch (error) {
     setInboxMessage(error.message || "Could not prepare the handoff bundle.");
