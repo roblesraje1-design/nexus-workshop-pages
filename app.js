@@ -1,7 +1,15 @@
 const updates = [
   {
-    date: "2026-12-01",
+    date: "2026-12-02",
     time: "Now",
+    project: "Workshop",
+    title: "Restored the local testing inbox and added note-by-note handoff.",
+    description: "Removed the public project-board interface, restored the original project shelf and browser-local feedback inbox, and added an Export note button that includes note details and attachments in a JSON handoff for chat.",
+    tags: ["Testing inbox", "Screenshot handoff", "Local-first"]
+  },
+  {
+    date: "2026-12-01",
+    time: "Earlier",
     project: "Workshop",
     title: "Added a local-first testing inbox and handoff bundle.",
     description: "Built note capture for projects, test types, details, screenshots, and supported files; added IndexedDB persistence, image previews, and versioned JSON export/restore. Added Rules.md, persistent project context, and agent read-first instructions. Notes stay in this browser until the bundle is attached in chat.",
