@@ -3,6 +3,14 @@ const updates = [
     date: "2026-12-01",
     time: "Now",
     project: "Workshop",
+    title: "Opened a public notes board for each project.",
+    description: "Connected ArcOS, AuraXR, DayChain, and PitchCraft to separate Giscus discussions in the public Pages repository. Kept the private testing inbox local to each browser and clarified that public posts are visible to everyone and require GitHub sign-in to write.",
+    tags: ["Project boards", "GitHub Discussions", "Giscus"]
+  },
+  {
+    date: "2026-12-01",
+    time: "Earlier",
+    project: "Workshop",
     title: "Added a local-first testing inbox and handoff bundle.",
     description: "Built note capture for projects, test types, details, screenshots, and supported files; added IndexedDB persistence, image previews, and versioned JSON export/restore. Added Rules.md, persistent project context, and agent read-first instructions. Notes stay in this browser until the bundle is attached in chat.",
     tags: ["Feedback inbox", "Attachments", "Project rules"]
@@ -189,6 +197,52 @@ navLinks.forEach((link) => {
     link.classList.add("is-active");
   });
 });
+
+const boardDialog = document.querySelector("#project-board-dialog");
+const boardTitle = document.querySelector("#board-dialog-title");
+const boardComments = document.querySelector("#board-comments");
+const boardFallback = document.querySelector("#board-fallback");
+const PROJECT_BOARDS = {
+  ArcOS: "Nexus Workshop — ArcOS public notes",
+  AuraXR: "Nexus Workshop — AuraXR public notes",
+  DayChain: "Nexus Workshop — DayChain public notes",
+  PitchCraft: "Nexus Workshop — PitchCraft public notes"
+};
+
+function openProjectBoard(project) {
+  const term = PROJECT_BOARDS[project];
+  if (!term || !boardDialog?.showModal || !boardComments) return;
+  boardTitle.textContent = `${project} notes`;
+  boardFallback.href = "https://github.com/roblesraje1-design/nexus-workshop-pages/discussions/categories/ideas";
+  boardComments.replaceChildren();
+  const embed = document.createElement("script");
+  embed.src = "https://giscus.app/client.js";
+  embed.async = true;
+  embed.crossOrigin = "anonymous";
+  embed.dataset.repo = "roblesraje1-design/nexus-workshop-pages";
+  embed.dataset.repoId = "R_kgDOWC9Grw";
+  embed.dataset.category = "Ideas";
+  embed.dataset.categoryId = "DIC_kwDOWC9Gr84DMcVP";
+  embed.dataset.mapping = "specific";
+  embed.dataset.term = term;
+  embed.dataset.reactionsEnabled = "1";
+  embed.dataset.emitMetadata = "0";
+  embed.dataset.inputPosition = "top";
+  embed.dataset.theme = "dark";
+  embed.dataset.lang = "en";
+  boardComments.append(embed);
+  boardDialog.showModal();
+  boardDialog.querySelector("[data-close-board]")?.focus();
+}
+
+document.querySelectorAll("[data-open-board]").forEach((button) => {
+  button.addEventListener("click", () => openProjectBoard(button.dataset.openBoard));
+});
+document.querySelector("[data-close-board]")?.addEventListener("click", () => boardDialog?.close());
+boardDialog?.addEventListener("click", (event) => {
+  if (event.target === boardDialog) boardDialog.close();
+});
+boardDialog?.addEventListener("close", () => boardComments?.replaceChildren());
 
 const noteDialog = document.querySelector("#note-dialog");
 const noteForm = document.querySelector("#note-form");
