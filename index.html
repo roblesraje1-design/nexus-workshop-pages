@@ -21,17 +21,18 @@
       <div class="side-label">Workspace</div>
       <nav class="side-nav">
         <a class="nav-link is-active" href="#overview"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg><span>Overview</span></a>
-        <a class="nav-link" href="#projects"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5h6l2 2h8v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M4 8.5h16"/></svg><span>Projects</span><span class="nav-count">04</span></a>
+        <a class="nav-link" href="#projects"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5h6l2 2h8v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M4 8.5h16"/></svg><span>Projects</span><span class="nav-count">05</span></a>
         <a class="nav-link" href="#activity"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16.5 8 12l3 2.5 8-8"/><path d="M14 6.5h5v5"/></svg><span>Activity</span></a>
         <a class="nav-link" href="#feedback"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H6l-3 2v-9.5A7.5 7.5 0 0 1 10.5 4h2A7.5 7.5 0 0 1 20 11.5Z"/><path d="M8 11h8M8 14h5"/></svg><span>Feedback</span><span class="nav-count" id="feedback-count">0</span></a>
       </nav>
       <div class="side-divider"></div>
-      <div class="side-label side-project-label">In the workshop <span>4</span></div>
+      <div class="side-label side-project-label">In the workshop <span>5</span></div>
       <nav class="project-nav" aria-label="Projects">
         <a href="#project-arcos"><i class="project-dot dot-arcos"></i><span>ArcOS</span><em>Active</em></a>
         <a href="#project-auraxr"><i class="project-dot dot-auraxr"></i><span>AuraXR</span><em>Active</em></a>
         <a href="#project-daychain"><i class="project-dot dot-daychain"></i><span>DayChain</span><em>In progress</em></a>
         <a href="#project-pitchcraft"><i class="project-dot dot-pitchcraft"></i><span>PitchCraft</span><em>In progress</em></a>
+        <a href="#project-echostream"><i class="project-dot dot-echostream"></i><span>EchoStream</span><em>In progress</em></a>
       </nav>
       <div class="sidebar-bottom">
         <div class="site-indicator"><span class="site-icon" aria-hidden="true">↗</span><span><b>Public site</b><small>No access control</small></span><span class="site-dot"></span></div>
@@ -90,7 +91,7 @@
         </section>
 
         <section id="projects" class="projects-section" aria-labelledby="projects-title">
-          <div class="section-heading"><div><span class="section-kicker">The project shelf</span><h2 id="projects-title">Four things in motion.</h2></div><span class="section-note">Status stays honest. Progress gets logged.</span></div>
+          <div class="section-heading"><div><span class="section-kicker">The project shelf</span><h2 id="projects-title">Five things in motion.</h2></div><span class="section-note">Status stays honest. Progress gets logged.</span></div>
           <div class="project-grid">
             <article class="project-card" id="project-arcos" data-status="active">
               <div class="project-top"><span class="project-type">WEB OPERATING SYSTEM</span><span class="status status-active"><i></i>Active</span></div>
@@ -112,11 +113,16 @@
               <div class="project-visual visual-pitchcraft" aria-hidden="true"><div class="pitch-readout"><span>A4</span><small>440.2 Hz</small></div><svg viewBox="0 0 300 75" preserveAspectRatio="none"><path d="M0 40 C18 11 31 67 50 39 S83 12 101 41 133 63 151 38 183 13 201 40 232 67 250 39 280 14 300 40"/></svg><div class="mini-keys"><i></i><i></i><i></i><i></i><i class="played"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
               <div class="project-info"><div class="project-name"><h3>PitchCraft</h3><span class="project-index">04</span></div><p>A desktop app that turns a voice or instrument into detected notes and MIDI.</p><div class="project-footer"><span>Stack <b>C++ · Qt · PipeWire</b></span><span class="status-word">In progress</span></div></div>
             </article>
+            <article class="project-card" id="project-echostream" data-status="progress">
+              <div class="project-top"><span class="project-type">MOVIE &amp; TV BROWSER</span><span class="status status-progress"><i></i>In progress</span></div>
+              <div class="project-visual visual-echostream" aria-hidden="true"><svg class="echo-arcs" viewBox="0 0 120 80"><circle cx="10" cy="40" r="4"/><path d="M22 26a20 20 0 0 1 0 28"/><path d="M34 16a34 34 0 0 1 0 48"/><path d="M46 6a48 48 0 0 1 0 68"/></svg><div class="echo-shelf"><i></i><i class="on"></i><i></i><i></i></div><span class="visual-label">TMDB / 12 THEMES</span></div>
+              <div class="project-info"><div class="project-name"><h3>EchoStream</h3><span class="project-index">05</span></div><p>Cinematic movie and TV browser on TMDB, with title pages, a watchlist and seven streaming sources.</p><div class="project-footer"><span>Stage <b>Rebrand</b></span><span class="status-word">In progress</span></div></div>
+            </article>
           </div>
         </section>
 
         <section id="activity" class="activity-section" aria-labelledby="activity-title">
-          <div class="section-heading"><div><span class="section-kicker">Field notes</span><h2 id="activity-title">Recent work.</h2></div><div class="activity-controls"><label class="filter-label" for="filter">Show</label><select id="filter" aria-label="Filter updates by project"><option value="all">All activity</option><option value="Workshop">Workshop</option><option value="Nexus Tech">Nexus Tech</option><option value="ArcOS">ArcOS</option><option value="AuraXR">AuraXR</option><option value="DayChain">DayChain</option><option value="PitchCraft">PitchCraft</option></select></div></div>
+          <div class="section-heading"><div><span class="section-kicker">Field notes</span><h2 id="activity-title">Recent work.</h2></div><div class="activity-controls"><label class="filter-label" for="filter">Show</label><select id="filter" aria-label="Filter updates by project"><option value="all">All activity</option><option value="Workshop">Workshop</option><option value="Nexus Tech">Nexus Tech</option><option value="ArcOS">ArcOS</option><option value="AuraXR">AuraXR</option><option value="DayChain">DayChain</option><option value="PitchCraft">PitchCraft</option><option value="EchoStream">EchoStream</option></select></div></div>
           <div class="activity-layout"><div class="activity-list" id="activity-list" aria-live="polite"></div><aside class="activity-aside"><div class="aside-quote"><span class="quote-mark">“</span><p>Build carefully.<br>Write it down.<br>Keep going.</p><span class="quote-rule"></span><small>NEXUS WORKSHOP PRINCIPLE</small></div><div class="aside-caption"><span class="caption-dot"></span><span>Entries are added as work happens.<br>No invented milestones. No noise.</span></div></aside></div>
         </section>
 
@@ -128,7 +134,7 @@
     <form id="note-form" class="note-form">
       <div class="dialog-head"><div><span class="section-kicker">Testing notes & attachments</span><h2 id="note-dialog-title">Capture a note.</h2></div><button class="icon-button" type="button" data-close-note aria-label="Close note form">×</button></div>
       <label class="field-label" for="note-title">Short title</label><input class="text-input" id="note-title" name="title" maxlength="100" placeholder="What did you notice?" required>
-      <div class="field-row"><div><label class="field-label" for="note-project">Project</label><select class="text-input" id="note-project" name="project"><option>ArcOS</option><option>AuraXR</option><option>DayChain</option><option>PitchCraft</option><option>Nexus Workshop</option><option>Other</option></select></div><div><label class="field-label" for="note-kind">Type</label><select class="text-input" id="note-kind" name="kind"><option>Bug</option><option>Idea</option><option>Test result</option><option>Question</option><option>General note</option></select></div></div>
+      <div class="field-row"><div><label class="field-label" for="note-project">Project</label><select class="text-input" id="note-project" name="project"><option>ArcOS</option><option>AuraXR</option><option>DayChain</option><option>PitchCraft</option><option>EchoStream</option><option>Nexus Workshop</option><option>Other</option></select></div><div><label class="field-label" for="note-kind">Type</label><select class="text-input" id="note-kind" name="kind"><option>Bug</option><option>Idea</option><option>Test result</option><option>Question</option><option>General note</option></select></div></div>
       <label class="field-label" for="note-body">What happened?</label><textarea class="text-input note-textarea" id="note-body" name="body" rows="5" maxlength="5000" placeholder="What were you doing? What did you expect, and what happened instead? Add device/browser details if useful."></textarea>
       <div class="field-label attachment-label">Screenshots and files <span>Images, PDF, text or log files · up to 16 MB per note</span></div>
       <label class="drop-zone" id="drop-zone" for="note-files"><input id="note-files" name="files" type="file" accept="image/png,image/jpeg,image/webp,image/gif,application/pdf,text/plain,.log,.json" multiple><span class="drop-icon" aria-hidden="true">＋</span><span><b>Choose files</b> or drop them here</span><small>PNG · JPG · WEBP · GIF · PDF · TXT · LOG · JSON</small></label>

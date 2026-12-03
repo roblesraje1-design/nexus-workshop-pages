@@ -1,5 +1,13 @@
 const updates = [
   {
+    date: "2026-12-03",
+    time: "Now",
+    project: "EchoStream",
+    title: "EchoStream joins the workshop shelf.",
+    description: "Rebranded the streaming catalogue browser as EchoStream: a new echo-mark logo, matching app and tab icons, twelve colour themes, and Vidy added beside the existing streaming sources. Nexus Tech now carries an EchoStream project page and this dashboard a fifth project card.",
+    tags: ["Rebrand", "Themes", "New project page"]
+  },
+  {
     date: "2026-12-02",
     time: "Now",
     project: "Workshop",
